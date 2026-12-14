@@ -8,6 +8,20 @@
       "when": 1797255384193,
       "tag": "0000_splitsmart_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797256226073,
+      "tag": "0001_serialize_expense_identifiers",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797256297020,
+      "tag": "0002_minimize_function_privileges",
+      "breakpoints": true
     }
   ]
 }

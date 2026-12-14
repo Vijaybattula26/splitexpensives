@@ -94,14 +94,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Shared expenses. Clear balances. Less awkwardness." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap",
+      },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
@@ -129,23 +131,31 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   const router = useRouter();
-  const path = useRouterState({select:s=>s.location.pathname});
-  const [user,setUser] = useState<User|null>(null);
-  useEffect(()=>{
-    supabase.auth.getSession().then(({data})=>setUser(data.session?.user ?? null));
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
-      if(event!=="SIGNED_IN" && event!=="SIGNED_OUT" && event!=="USER_UPDATED") return;
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
-      if(event!=="SIGNED_OUT") queryClient.invalidateQueries();
+      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
-    return ()=>subscription.unsubscribe();
-  },[router,queryClient]);
+    return () => subscription.unsubscribe();
+  }, [router, queryClient]);
   const standalone = path === "/auth" || path === "/reset-password" || path.startsWith("/invite/");
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      {standalone ? <Outlet /> : <Shell user={user} path={path}><Outlet /></Shell>}
+      {standalone ? (
+        <Outlet />
+      ) : (
+        <Shell user={user} path={path}>
+          <Outlet />
+        </Shell>
+      )}
       <Toaster position="bottom-right" />
     </QueryClientProvider>
   );
